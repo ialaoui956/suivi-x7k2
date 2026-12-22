@@ -110,8 +110,14 @@ const POS=[
  {sym:"AVGO",name:"Broadcom",qty:10,unit:"actions",color:"#e31837"},
  {sym:"MARA",name:"MARA Holdings",qty:180,unit:"actions",color:"#f5c518"}
 ];
-const CASH=[["Unicaja",25000],["Caixa",17969],["Liquide",9350]];
-const CASH_TOTAL=52319;
+const CASH=[["Santander",50100],["Unicaja",25000],["Caixa",17969],["Liquide",9350]];
+const CASH_TOTAL=102419;
+const BANK_LOGOS={
+"Santander":'<svg viewBox="0 0 100 80"><path fill="#ec0000" d="M50 8c22 0 40 14 40 32S72 72 50 72 10 58 10 40 28 8 50 8zm0 12c-15 0-27 9-27 20s12 20 27 20 27-9 27-20-12-20-27-20z"/><path fill="#ec0000" d="M50 28c8 0 14 5 14 12s-6 12-14 12-14-5-14-12 6-12 14-12z"/></svg>',
+"Unicaja":'<svg viewBox="0 0 100 80"><path fill="#00a651" d="M18 10h20v34c0 8 5 13 12 13s12-5 12-13V10h20v34c0 19-13 30-32 30S18 63 18 44z"/></svg>',
+"Caixa":'<svg viewBox="0 0 100 80"><circle cx="38" cy="40" r="24" fill="#00a9e0"/><circle cx="62" cy="40" r="24" fill="#f9b233" opacity=".85"/></svg>',
+"Liquide":'<svg viewBox="0 0 100 80"><rect x="12" y="18" width="76" height="46" rx="7" fill="none" stroke="#86868b" stroke-width="5"/><circle cx="50" cy="41" r="11" fill="none" stroke="#86868b" stroke-width="5"/></svg>'
+};
 const LOGOS={
 TSLA:'<svg viewBox="0 0 100 80"><path fill="#e82127" d="M50 78 L38 22 Q50 16 62 22 Z M6 14 Q50 2 94 14 L90 24 Q50 13 10 24 Z"/></svg>',
 MSTR:'<svg viewBox="0 0 120 40"><text x="0" y="27" font-size="24" font-weight="700" fill="#f7931a" font-family="Arial">Strategy</text></svg>',
@@ -188,7 +194,7 @@ function render(){
   document.getElementById("positions").innerHTML=rows.map(r=>
     '<div class="row"><div class="logo">'+LOGOS[r.sym]+'</div><div><div class="name">'+r.name+'</div><div class="sub">'+r.sym+" · "+r.qty.toLocaleString("fr-FR")+" "+r.unit+'</div></div>'+
     '<div class="val"><div class="eur">'+fmtE(r.eur)+'</div><div class="usd">'+fmtP(r.price)+' $US <span class="'+(r.chg>=0?"up":"down")+'">'+(r.chg>=0?"+":"−")+fmtP(Math.abs(r.chg))+" %</span></div></div></div>").join("");
-  document.getElementById("cash").innerHTML=CASH.map(c=>'<div class="row"><div class="logo"><svg viewBox="0 0 100 80"><rect x="12" y="18" width="76" height="46" rx="7" fill="none" stroke="#86868b" stroke-width="5"/><circle cx="50" cy="41" r="11" fill="none" stroke="#86868b" stroke-width="5"/></svg></div><div><div class="name">'+c[0]+'</div><div class="sub">Liquidités</div></div><div class="val"><div class="eur">'+fmtE(c[1])+"</div></div></div>").join("");
+  document.getElementById("cash").innerHTML=CASH.map(c=>'<div class="row"><div class="logo">'+BANK_LOGOS[c[0]]+'</div><div><div class="name">'+c[0]+'</div><div class="sub">Liquidités</div></div><div class="val"><div class="eur">'+fmtE(c[1])+"</div></div></div>").join("");
   if(DATA&&DATA.history.length){
     const h=DATA.history,first=h[0].v;
     document.getElementById("chartTotal").textContent=fmtE(invested);
