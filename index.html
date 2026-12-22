@@ -13,9 +13,10 @@
 <link rel="manifest" href="manifest.json">
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
-body{background:#000;color:#f5f5f7;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased;min-height:100vh}
-.wrap{max-width:720px;margin:0 auto;padding:28px 22px 60px}
-.tabs{display:flex;gap:34px;border-bottom:1px solid #2c2c2e;margin-bottom:44px}
+html,body{height:auto;overflow-y:auto;-webkit-overflow-scrolling:touch}
+body{background:#000;color:#f5f5f7;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased;min-height:100dvh;touch-action:pan-y;overscroll-behavior-y:auto}
+.wrap{max-width:720px;margin:0 auto;padding:calc(28px + env(safe-area-inset-top)) 22px calc(60px + env(safe-area-inset-bottom))}
+.tabs{position:sticky;top:0;background:#000;z-index:5;padding-top:env(safe-area-inset-top);display:flex;gap:34px;border-bottom:1px solid #2c2c2e;margin-bottom:44px}
 .tabs button{background:none;border:none;color:#86868b;font-size:19px;font-weight:600;padding:0 0 14px;cursor:pointer;font-family:inherit}
 .tabs button.active{color:#f5f5f7;border-bottom:2px solid #f5f5f7;margin-bottom:-1px}
 .label{text-align:center;color:#86868b;font-size:17px}
@@ -31,7 +32,9 @@ body{background:#000;color:#f5f5f7;font-family:-apple-system,BlinkMacSystemFont,
 h2{font-size:13px;letter-spacing:.14em;color:#86868b;font-weight:600;margin:34px 0 6px}
 .row{display:flex;align-items:center;gap:16px;padding:18px 0;border-bottom:1px solid #1c1c1e}
 .logo{width:52px;height:40px;flex:0 0 52px;display:flex;align-items:center;justify-content:center}
-.logo svg{max-width:52px;max-height:40px}
+.logo svg{display:block;width:48px;height:38px}
+.newshead{display:flex;align-items:center;gap:14px;margin:34px 0 6px}
+.newshead h2{margin:0}
 .name{font-size:19px;font-weight:600}
 .sub{color:#86868b;font-size:15px;margin-top:3px}
 .val{margin-left:auto;text-align:right}
@@ -217,7 +220,7 @@ function renderNews(){
       const ds=d&&!isNaN(d)?d.toLocaleDateString("fr-FR",{day:"numeric",month:"short",year:"numeric"}):"";
       return '<div class="newsitem"><a href="'+n.link+'" target="_blank" rel="noopener">'+n.title+'</a><div class="newsmeta">'+(n.source||"")+(ds?" · "+ds:"")+"</div></div>";
     }).join("");
-    return '<h2>'+p.name.toUpperCase()+"</h2>"+(items||'<div class="newsitem"><div class="newsmeta">Aucune actualité récente.</div></div>');
+    return '<div class="newshead"><div class="logo">'+LOGOS[p.sym]+'</div><h2>'+p.name.toUpperCase()+"</h2></div>"+(items||'<div class="newsitem"><div class="newsmeta">Aucune actualité récente.</div></div>');
   }).join("");
 }
 async function liveNews(){
