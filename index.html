@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Portfolio</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Portfolio">
+<meta name="theme-color" content="#000000">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-512.png">
+<link rel="manifest" href="manifest.json">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#000;color:#f5f5f7;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased;min-height:100vh}
+.wrap{max-width:720px;margin:0 auto;padding:28px 22px 60px}
+.tabs{display:flex;gap:34px;border-bottom:1px solid #2c2c2e;margin-bottom:44px}
+.tabs button{background:none;border:none;color:#86868b;font-size:19px;font-weight:600;padding:0 0 14px;cursor:pointer;font-family:inherit}
+.tabs button.active{color:#f5f5f7;border-bottom:2px solid #f5f5f7;margin-bottom:-1px}
+.label{text-align:center;color:#86868b;font-size:17px}
+.total{text-align:center;font-size:clamp(52px,13vw,84px);font-weight:200;letter-spacing:-.02em;margin:10px 0 8px;white-space:nowrap}
+.day{text-align:center;font-size:19px;color:#86868b}
+.up{color:#30d158}.down{color:#ff453a}
+.refresh{display:block;margin:26px auto 10px;background:#1c1c1e;color:#f5f5f7;border:none;border-radius:999px;padding:11px 26px;font-size:16px;cursor:pointer;font-family:inherit}
+.updated{text-align:center;color:#636366;font-size:14px;margin-bottom:38px}
+.bar{display:flex;height:7px;border-radius:99px;overflow:hidden;margin-bottom:16px;background:#2c2c2e}
+.bar div{height:100%}
+.legend{display:flex;flex-wrap:wrap;gap:8px 22px;color:#aeaeb2;font-size:15px;margin-bottom:40px}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:7px}
+h2{font-size:13px;letter-spacing:.14em;color:#86868b;font-weight:600;margin:34px 0 6px}
+.row{display:flex;align-items:center;gap:16px;padding:18px 0;border-bottom:1px solid #1c1c1e}
+.logo{width:52px;height:40px;flex:0 0 52px;display:flex;align-items:center;justify-content:center}
+.logo svg{max-width:52px;max-height:40px}
+.name{font-size:19px;font-weight:600}
+.sub{color:#86868b;font-size:15px;margin-top:3px}
+.val{margin-left:auto;text-align:right}
+.val .eur{font-size:19px;font-weight:600;white-space:nowrap}
+.val .usd{color:#86868b;font-size:15px;margin-top:3px;white-space:nowrap}
+.hidden{display:none}
+.chartbox{margin-top:10px}
+canvas{width:100%;height:340px;display:block}
+.perf{text-align:center;margin:18px 0 6px;font-size:19px;color:#aeaeb2}
+.years{display:flex;justify-content:space-between;color:#636366;font-size:13px;margin-top:8px}
+.newsitem{padding:16px 0;border-bottom:1px solid #1c1c1e}
+.newsitem a{color:#f5f5f7;text-decoration:none;font-size:17px;line-height:1.4;font-weight:500}
+.newsmeta{color:#86868b;font-size:14px;margin-top:5px}
+#gate{position:fixed;inset:0;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px;z-index:10;padding:24px}
+#gate .t{font-size:34px;font-weight:200;letter-spacing:.01em}
+#gate p{color:#86868b;font-size:16px}
+#code{background:#1c1c1e;border:1px solid #2c2c2e;color:#f5f5f7;font-size:28px;letter-spacing:.35em;text-align:center;border-radius:16px;padding:16px;width:230px;outline:none;font-family:inherit}
+#code:focus{border-color:#48484a}
+#unlock{background:#f5f5f7;color:#000;border:none;border-radius:999px;padding:13px 42px;font-size:17px;font-weight:600;cursor:pointer;font-family:inherit}
+#err{color:#ff453a;font-size:15px;min-height:20px}
+</style>
+</head>
+<body>
+<div id="gate">
+  <div class="t">Portfolio</div>
+  <p>Entrez votre code d'accès</p>
+  <input id="code" type="password" inputmode="numeric" autocomplete="off" maxlength="12" aria-label="Code d'accès">
+  <button id="unlock">Ouvrir</button>
+  <div id="err"></div>
+</div>
+
+<div class="wrap hidden" id="app">
+  <nav class="tabs">
+    <button data-tab="portfolio" class="active">Portfolio</button>
+    <button data-tab="graphique">Graphique</button>
+    <button data-tab="actualites">Actualités</button>
+  </nav>
+
+  <section id="tab-portfolio">
+    <div class="label">Valeur totale</div>
+    <div class="total" id="total">—</div>
+    <div class="day" id="day"></div>
+    <button class="refresh" id="refresh">↻ Actualiser</button>
+    <div class="updated" id="updated"></div>
+    <div class="bar" id="bar"></div>
+    <div class="legend" id="legend"></div>
+    <h2>POSITIONS</h2>
+    <div id="positions"></div>
+    <h2>LIQUIDITÉS</h2>
+    <div id="cash"></div>
+  </section>
+
+  <section id="tab-graphique" class="hidden">
+    <div class="label">Positions investies, hors liquidités</div>
+    <div class="total" id="chartTotal" style="font-size:clamp(40px,10vw,60px)">—</div>
+    <div class="perf" id="chartPerf"></div>
+    <div class="chartbox"><canvas id="chart"></canvas></div>
+    <div class="years"><span>2021</span><span>2022</span><span>2023</span><span>2024</span><span>2025</span><span>2026</span></div>
+  </section>
+
+  <section id="tab-actualites" class="hidden">
+    <div id="news"></div>
+  </section>
+</div>
+
+<script>
+const HASH="4f8be86c7e6fc2ab223bed30484d39fcac64f36e78bcba82abd606a8dfaf4b4e";
+const POS=[
+ {sym:"TSLA",name:"Tesla",qty:524,unit:"actions",color:"#e8e8e8"},
+ {sym:"MSTR",name:"Strategy",qty:200,unit:"actions",color:"#f7931a"},
+ {sym:"SOL",name:"Solana",qty:108.81,unit:"SOL",color:"#9945ff"},
+ {sym:"NVDA",name:"Nvidia",qty:20,unit:"actions",color:"#76b900"},
+ {sym:"AVGO",name:"Broadcom",qty:10,unit:"actions",color:"#e31837"},
+ {sym:"MARA",name:"MARA Holdings",qty:180,unit:"actions",color:"#f5c518"}
+];
+const CASH=[["Unicaja",25000],["Caixa",17969],["Liquide",9350]];
+const CASH_TOTAL=52319;
+const LOGOS={
+TSLA:'<svg viewBox="0 0 100 80"><path fill="#e82127" d="M50 78 L38 22 Q50 16 62 22 Z M6 14 Q50 2 94 14 L90 24 Q50 13 10 24 Z"/></svg>',
+MSTR:'<svg viewBox="0 0 120 40"><text x="0" y="27" font-size="24" font-weight="700" fill="#f7931a" font-family="Arial">Strategy</text></svg>',
+SOL:'<svg viewBox="0 0 100 80"><defs><linearGradient id="sg" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#9945ff"/><stop offset="1" stop-color="#14f195"/></linearGradient></defs><path fill="url(#sg)" d="M18 8h64l-12 14H6zM18 33h64L70 47H6zM18 58h64L70 72H6z"/></svg>',
+NVDA:'<svg viewBox="0 0 100 80"><path fill="#76b900" d="M50 6a34 34 0 1 0 34 34h-13a21 21 0 1 1-21-21z"/><circle cx="50" cy="40" r="8" fill="#76b900"/></svg>',
+AVGO:'<svg viewBox="0 0 100 80"><circle cx="50" cy="40" r="30" fill="none" stroke="#e31837" stroke-width="9"/><path fill="#e31837" d="M50 22 L66 58 H34 Z"/></svg>',
+MARA:'<svg viewBox="0 0 100 80"><text x="2" y="52" font-size="34" font-weight="800" fill="#f5c518" font-family="Arial">MARA</text></svg>'
+};
+const fmtE=v=>Math.round(v).toLocaleString("fr-FR")+" €";
+const fmtP=v=>v.toLocaleString("fr-FR",{minimumFractionDigits:2,maximumFractionDigits:2});
+let DATA=null, prices={}, eurusd=1.07, lastUpdate=null;
+
+async function sha256(s){const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(s));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}
+async function tryUnlock(){
+  const v=document.getElementById("code").value.trim();
+  if(await sha256(v)===HASH){localStorage.setItem("pf_ok","1");openApp()}
+  else{document.getElementById("err").textContent="Code incorrect";document.getElementById("code").value=""}
+}
+document.getElementById("unlock").onclick=tryUnlock;
+document.getElementById("code").addEventListener("keydown",e=>{if(e.key==="Enter")tryUnlock()});
+function openApp(){document.getElementById("gate").style.display="none";document.getElementById("app").classList.remove("hidden");init()}
+if(localStorage.getItem("pf_ok")==="1")openApp();
+
+document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>{
+  document.querySelectorAll(".tabs button").forEach(x=>x.classList.toggle("active",x===b));
+  ["portfolio","graphique","actualites"].forEach(t=>document.getElementById("tab-"+t).classList.toggle("hidden",t!==b.dataset.tab));
+  if(b.dataset.tab==="graphique")drawChart();
+});
+
+async function fetchJSON(url){const r=await fetch(url);if(!r.ok)throw 0;return r.json()}
+async function yahoo(sym){
+  const u="https://query1.finance.yahoo.com/v8/finance/chart/"+encodeURIComponent(sym)+"?range=1d&interval=1d";
+  try{return await fetchJSON(u)}catch(e){return await fetchJSON("https://api.allorigins.win/raw?url="+encodeURIComponent(u))}
+}
+async function refresh(){
+  document.getElementById("updated").textContent="Mise à jour…";
+  let ok=false;
+  try{
+    const jobs=POS.filter(p=>p.sym!=="SOL").map(async p=>{
+      const m=(await yahoo(p.sym)).chart.result[0].meta;
+      prices[p.sym]={price:m.regularMarketPrice,changePct:m.regularMarketChangePercent||0};ok=true;
+    });
+    jobs.push((async()=>{
+      try{const d=await fetchJSON("https://api.coingecko.com/api/v3/simple/price?ids=solana&vs_currencies=usd&include_24hr_change=true");
+        prices.SOL={price:d.solana.usd,changePct:d.solana.usd_24h_change||0};ok=true;}
+      catch(e){const m=(await yahoo("SOL-USD")).chart.result[0].meta;prices.SOL={price:m.regularMarketPrice,changePct:m.regularMarketChangePercent||0};ok=true;}
+    })());
+    jobs.push((async()=>{
+      try{const d=await fetchJSON("https://api.frankfurter.app/latest?from=EUR&to=USD");eurusd=d.rates.USD;}
+      catch(e){const m=(await yahoo("EURUSD=X")).chart.result[0].meta;eurusd=m.regularMarketPrice;}
+    })());
+    await Promise.allSettled(jobs);
+  }catch(e){}
+  if(ok){lastUpdate=new Date();localStorage.setItem("pf_prices",JSON.stringify({prices,eurusd,t:lastUpdate.getTime()}))}
+  render();
+}
+function render(){
+  let invested=0,dayEur=0;const rows=[];
+  for(const p of POS){
+    const pr=prices[p.sym];if(!pr)continue;
+    const eur=pr.price*p.qty/eurusd;invested+=eur;
+    const prev=eur/(1+(pr.changePct||0)/100);dayEur+=eur-prev;
+    rows.push({...p,eur,price:pr.price,chg:pr.changePct||0});
+  }
+  const total=invested+CASH_TOTAL;
+  document.getElementById("total").textContent=fmtE(total);
+  const pct=total-dayEur?dayEur/(total-dayEur)*100:0;
+  const cls=dayEur>=0?"up":"down",sign=dayEur>=0?"+":"−";
+  document.getElementById("day").innerHTML='<span class="'+cls+'">'+sign+fmtE(Math.abs(dayEur))+" ("+sign+fmtP(Math.abs(pct))+" %)</span> aujourd'hui";
+  document.getElementById("updated").textContent=lastUpdate?("Mis à jour le "+lastUpdate.toLocaleDateString("fr-FR",{day:"numeric",month:"short",year:"numeric"})+" à "+lastUpdate.toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"})):"Derniers prix connus";
+  const parts=[...rows.map(r=>({name:r.name,eur:r.eur,color:r.color})),{name:"Cash",eur:CASH_TOTAL,color:"#48484a"}];
+  document.getElementById("bar").innerHTML=parts.map(x=>'<div style="width:'+(x.eur/total*100)+'%;background:'+x.color+'"></div>').join("");
+  document.getElementById("legend").innerHTML=parts.map(x=>'<span><span class="dot" style="background:'+x.color+'"></span>'+x.name+" "+fmtP(x.eur/total*100)+" %</span>").join("");
+  document.getElementById("positions").innerHTML=rows.map(r=>
+    '<div class="row"><div class="logo">'+LOGOS[r.sym]+'</div><div><div class="name">'+r.name+'</div><div class="sub">'+r.sym+" · "+r.qty.toLocaleString("fr-FR")+" "+r.unit+'</div></div>'+
+    '<div class="val"><div class="eur">'+fmtE(r.eur)+'</div><div class="usd">'+fmtP(r.price)+' $US <span class="'+(r.chg>=0?"up":"down")+'">'+(r.chg>=0?"+":"−")+fmtP(Math.abs(r.chg))+" %</span></div></div></div>").join("");
+  document.getElementById("cash").innerHTML=CASH.map(c=>'<div class="row"><div class="logo"><svg viewBox="0 0 100 80"><rect x="12" y="18" width="76" height="46" rx="7" fill="none" stroke="#86868b" stroke-width="5"/><circle cx="50" cy="41" r="11" fill="none" stroke="#86868b" stroke-width="5"/></svg></div><div><div class="name">'+c[0]+'</div><div class="sub">Liquidités</div></div><div class="val"><div class="eur">'+fmtE(c[1])+"</div></div></div>").join("");
+  if(DATA&&DATA.history.length){
+    const h=DATA.history,first=h[0].v;
+    document.getElementById("chartTotal").textContent=fmtE(invested);
+    const perf=(invested/first-1)*100;
+    document.getElementById("chartPerf").innerHTML=fmtE(first)+" en janvier 2021 → aujourd'hui · <span class='"+(perf>=0?"up":"down")+"'>"+(perf>=0?"+":"−")+fmtP(Math.abs(perf))+" %</span>";
+  }
+}
+function drawChart(){
+  if(!DATA)return;const h=DATA.history.slice();
+  const invested=POS.reduce((s,p)=>s+(prices[p.sym]?prices[p.sym].price*p.qty/eurusd:0),0);
+  if(invested)h[h.length-1]={m:h[h.length-1].m,v:invested};
+  const c=document.getElementById("chart"),dpr=window.devicePixelRatio||1;
+  const W=c.clientWidth,H=340;c.width=W*dpr;c.height=H*dpr;
+  const x=c.getContext("2d");x.scale(dpr,dpr);
+  const vals=h.map(p=>p.v),min=Math.min(...vals)*0.92,max=Math.max(...vals)*1.03;
+  const px=i=>8+i/(h.length-1)*(W-16),py=v=>H-14-(v-min)/(max-min)*(H-34);
+  x.beginPath();h.forEach((p,i)=>i?x.lineTo(px(i),py(p.v)):x.moveTo(px(i),py(p.v)));
+  x.strokeStyle="#f5f5f7";x.lineWidth=2.2;x.lineJoin="round";x.stroke();
+  x.lineTo(px(h.length-1),H-8);x.lineTo(px(0),H-8);x.closePath();
+  const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,"rgba(245,245,247,.20)");g.addColorStop(1,"rgba(245,245,247,0)");
+  x.fillStyle=g;x.fill();
+  x.beginPath();x.arc(px(h.length-1),py(vals[vals.length-1]),4.5,0,7);x.fillStyle="#fff";x.fill();
+}
+function renderNews(){
+  if(!DATA)return;
+  document.getElementById("news").innerHTML=POS.map(p=>{
+    const items=(DATA.news[p.sym]||[]).map(n=>{
+      const d=n.date?new Date(n.date):null;
+      const ds=d&&!isNaN(d)?d.toLocaleDateString("fr-FR",{day:"numeric",month:"short",year:"numeric"}):"";
+      return '<div class="newsitem"><a href="'+n.link+'" target="_blank" rel="noopener">'+n.title+'</a><div class="newsmeta">'+(n.source||"")+(ds?" · "+ds:"")+"</div></div>";
+    }).join("");
+    return '<h2>'+p.name.toUpperCase()+"</h2>"+(items||'<div class="newsitem"><div class="newsmeta">Aucune actualité récente.</div></div>');
+  }).join("");
+}
+async function liveNews(){
+  const q={TSLA:"Tesla stock",MSTR:"Strategy MicroStrategy stock",SOL:"Solana crypto",NVDA:"Nvidia stock",AVGO:"Broadcom stock",MARA:"MARA Holdings stock"};
+  let changed=false;
+  await Promise.allSettled(POS.map(async p=>{
+    const u="https://news.google.com/rss/search?q="+encodeURIComponent(q[p.sym])+"&hl=fr&gl=FR&ceid=FR:fr";
+    const r=await fetch("https://api.allorigins.win/raw?url="+encodeURIComponent(u));
+    if(!r.ok)throw 0;
+    const doc=new DOMParser().parseFromString(await r.text(),"text/xml");
+    const items=[...doc.querySelectorAll("item")].slice(0,4).map(it=>({
+      title:it.querySelector("title")?.textContent||"",
+      link:it.querySelector("link")?.textContent||"#",
+      date:it.querySelector("pubDate")?.textContent||"",
+      source:it.querySelector("source")?.textContent||""
+    })).filter(i=>i.title);
+    if(items.length){DATA.news[p.sym]=items;changed=true}
+  }));
+  if(changed)renderNews();
+}
+async function init(){
+  try{DATA=await fetchJSON("data.json")}catch(e){DATA={history:[],news:{},fallback:{}}}
+  const saved=localStorage.getItem("pf_prices");
+  if(saved){try{const s=JSON.parse(saved);prices=s.prices;eurusd=s.eurusd;lastUpdate=new Date(s.t)}catch(e){}}
+  if(!Object.keys(prices).length&&DATA.fallback){
+    for(const p of POS)if(DATA.fallback[p.sym])prices[p.sym]=DATA.fallback[p.sym];
+    eurusd=DATA.fallback._eurusd||eurusd;
+  }
+  render();renderNews();refresh();liveNews();
+  setInterval(refresh,15*60*1000);
+  setInterval(liveNews,2*60*60*1000);
+}
+document.getElementById("refresh").onclick=refresh;
+window.addEventListener("resize",()=>{if(!document.getElementById("tab-graphique").classList.contains("hidden"))drawChart()});
+</script>
+</body>
+</html>
